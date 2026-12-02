@@ -1,0 +1,55 @@
+@base = http://localhost:8080/api/v1
+@email = engineer@example.com
+@password = LocalDemo123!
+
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"email":"{{email}}","password":"{{password}}"}
+
+###
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"{{email}}","password":"{{password}}"}
+
+###
+@token = {{login.response.body.$.token}}
+# @name create
+POST {{base}}/incidents
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"title":"Switch connection failure","description":"Network switch stopped responding","priority":"critical"}
+
+###
+@id = {{create.response.body.$.id}}
+GET {{base}}/incidents
+
+###
+GET {{base}}/incidents/{{id}}
+
+###
+POST {{base}}/incidents
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"title":"Invalid priority","description":"Validation example","priority":"urgent"}
+
+###
+DELETE {{base}}/incidents/{{id}}
+
+###
+PATCH {{base}}/incidents/{{id}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status":"in_progress"}
+
+###
+DELETE {{base}}/incidents/{{id}}
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/incidents/{{id}}
